@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Processing Tool - Web App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row">
+            <div class="col-12">
+                <header class="bg-primary text-white p-4 mb-4">
+                    <h1 class="display-4 text-center">
+                        <i class="bi bi-image"></i>
+                        Image Processing Tool
+                    </h1>
+                    <p class="lead text-center">Professional batch image processing with watermarking, resizing, and thumbnails</p>
+                </header>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="row">
+            <!-- Left Panel - Controls -->
+            <div class="col-lg-4 col-md-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="bi bi-upload"></i> Upload Images</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <input type="file" id="fileInput" class="form-control" multiple accept="image/*">
+                            <div class="form-text">Select multiple images (JPEG, PNG, BMP, TIFF, GIF)</div>
+                        </div>
+                        <button id="uploadBtn" class="btn btn-primary w-100" disabled>
+                            <i class="bi bi-cloud-upload"></i> Upload Images
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Processing Settings Tabs -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-gear"></i> Processing Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="nav nav-pills nav-fill mb-3" id="settingsTabs">
+                            <li class="nav-item">
+                                <button class="nav-link active" id="watermark-tab" data-bs-toggle="pill" data-bs-target="#watermark-content">
+                                    <i class="bi bi-badge-tm"></i><br>Watermark
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" id="resize-tab" data-bs-toggle="pill" data-bs-target="#resize-content">
+                                    <i class="bi bi-arrows-angle-expand"></i><br>Resize
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" id="thumbnails-tab" data-bs-toggle="pill" data-bs-target="#thumbnails-content">
+                                    <i class="bi bi-image"></i><br>Thumbnails
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <!-- Watermark Settings -->
+                            <div class="tab-pane fade show active" id="watermark-content">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="watermarkEnabled">
+                                    <label class="form-check-label" for="watermarkEnabled">
+                                        Enable Watermark
+                                    </label>
+                                </div>
+                                
+                                <div id="watermarkSettings" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">Watermark Text</label>
+                                        <input type="text" class="form-control" id="watermarkText" value="© 2025 Your Name">
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label">Font Size</label>
+                                            <input type="range" class="form-range" id="fontSize" min="12" max="200" value="36">
+                                            <div class="text-center"><span id="fontSizeValue">36</span>px</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label">Color</label>
+                                            <input type="color" class="form-control form-control-color" id="fontColor" value="#ffffff">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label">Position</label>
+                                            <select class="form-select" id="watermarkPosition">
+                                                <option value="top-left">Top Left</option>
+                                                <option value="top-center">Top Center</option>
+                                                <option value="top-right">Top Right</option>
+                                                <option value="center-left">Center Left</option>
+                                                <option value="center">Center</option>
+                                                <option value="center-right">Center Right</option>
+                                                <option value="bottom-left">Bottom Left</option>
+                                                <option value="bottom-center">Bottom Center</option>
+                                                <option value="bottom-right" selected>Bottom Right</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label">Opacity</label>
+                                            <input type="range" class="form-range" id="watermarkOpacity" min="50" max="255" value="128">
+                                            <div class="text-center"><span id="opacityValue">128</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Resize Settings -->
+                            <div class="tab-pane fade" id="resize-content">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="resizeEnabled">
+                                    <label class="form-check-label" for="resizeEnabled">
+                                        Enable Resizing
+                                    </label>
+                                </div>
+                                
+                                <div id="resizeSettings" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">Resize Method</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="resizeMethod" id="resizePreset" value="preset" checked>
+                                            <label class="form-check-label" for="resizePreset">Preset Sizes</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="resizeMethod" id="resizeCustom" value="custom">
+                                            <label class="form-check-label" for="resizeCustom">Custom Dimensions</label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="presetSizeDiv" class="mb-3">
+                                        <label class="form-label">Preset Size</label>
+                                        <select class="form-select" id="presetSize">
+                                            <option value="800x600">800 × 600</option>
+                                            <option value="1024x768">1024 × 768</option>
+                                            <option value="1280x720">1280 × 720</option>
+                                            <option value="1920x1080" selected>1920 × 1080</option>
+                                            <option value="2560x1440">2560 × 1440</option>
+                                            <option value="3840x2160">3840 × 2160</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div id="customSizeDiv" class="mb-3" style="display: none;">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <label class="form-label">Width</label>
+                                                <input type="number" class="form-control" id="customWidth" value="1920" min="100" max="10000">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">Height</label>
+                                                <input type="number" class="form-control" id="customHeight" value="1080" min="100" max="10000">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="lockAspect" checked>
+                                        <label class="form-check-label" for="lockAspect">
+                                            Lock Aspect Ratio
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Quality</label>
+                                        <input type="range" class="form-range" id="resizeQuality" min="50" max="100" value="95">
+                                        <div class="text-center"><span id="qualityValue">95</span>%</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Thumbnail Settings -->
+                            <div class="tab-pane fade" id="thumbnails-content">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="thumbnailsEnabled">
+                                    <label class="form-check-label" for="thumbnailsEnabled">
+                                        Generate Thumbnails
+                                    </label>
+                                </div>
+                                
+                                <div id="thumbnailSettings" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">Thumbnail Size</label>
+                                        <select class="form-select" id="thumbnailSize">
+                                            <option value="100x100">100 × 100</option>
+                                            <option value="150x150">150 × 150</option>
+                                            <option value="200x200" selected>200 × 200</option>
+                                            <option value="300x300">300 × 300</option>
+                                            <option value="400x400">400 × 400</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Quality</label>
+                                        <input type="range" class="form-range" id="thumbnailQuality" min="50" max="100" value="85">
+                                        <div class="text-center"><span id="thumbQualityValue">85</span>%</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Filename Prefix</label>
+                                        <input type="text" class="form-control" id="thumbnailPrefix" value="thumb_">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Process Button -->
+                        <div class="d-grid mt-4">
+                            <button id="processBtn" class="btn btn-success btn-lg" disabled>
+                                <i class="bi bi-play-circle"></i> Process Images
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Status and Preview -->
+            <div class="col-lg-8 col-md-12">
+                <!-- Upload Status -->
+                <div id="uploadStatus" class="card mb-4" style="display: none;">
+                    <div class="card-header">
+                        <h5><i class="bi bi-list-check"></i> Uploaded Images</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="fileList"></div>
+                    </div>
+                </div>
+
+                <!-- Processing Status -->
+                <div id="processStatus" class="card mb-4" style="display: none;">
+                    <div class="card-header">
+                        <h5><i class="bi bi-gear-fill"></i> Processing Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="progressContainer">
+                            <div class="mb-2">
+                                <span id="progressText">Ready to process...</span>
+                                <span class="float-end" id="progressPercent">0%</span>
+                            </div>
+                            <div class="progress mb-3">
+                                <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div id="processingResults"></div>
+                        <div id="downloadSection" style="display: none;">
+                            <hr>
+                            <div class="d-grid gap-2">
+                                <button id="downloadBtn" class="btn btn-primary">
+                                    <i class="bi bi-download"></i> Download Processed Images
+                                </button>
+                                <button id="cleanupBtn" class="btn btn-outline-secondary">
+                                    <i class="bi bi-trash"></i> Clear Session
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div id="instructions" class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-info-circle"></i> How to Use</h5>
+                    </div>
+                    <div class="card-body">
+                        <ol>
+                            <li><strong>Upload Images:</strong> Select multiple image files (JPEG, PNG, BMP, TIFF, GIF)</li>
+                            <li><strong>Configure Settings:</strong> Use the tabs to set up watermarking, resizing, and thumbnail options</li>
+                            <li><strong>Process:</strong> Click "Process Images" to start batch processing</li>
+                            <li><strong>Download:</strong> Download your processed images as a ZIP file</li>
+                        </ol>
+                        
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-lightbulb"></i>
+                            <strong>Tips:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>You can enable multiple processing options at once</li>
+                                <li>Thumbnails are automatically organized in a separate folder</li>
+                                <li>Processing preserves original image quality when possible</li>
+                                <li>Large batches may take some time to process</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
