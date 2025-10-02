@@ -407,6 +407,52 @@ def download_results(session_id):
     return send_file(zip_path, as_attachment=True, 
                     download_name=f'processed_images_{session_id}.zip')
 
+@app.route('/preview/<session_id>/<filename>')
+def preview_image(session_id, filename):
+    """Preview a processed image"""
+    global processing_status
+    
+    if session_id not in processing_status:
+        return jsonify({'error': 'Session not found'}), 404
+    
+    status = processing_status[session_id]
+    if status['status'] != 'completed':
+        return jsonify({'error': 'Processing not completed'}), 400
+    
+    # Find the processed image
+    output_dir = status.get('output_dir')
+    if not output_dir:
+        return jsonify({'error': 'Output directory not found'}), 404
+    
+    image_path = os.path.join(output_dir, filename)
+    if not os.path.exists(image_path):
+        return jsonify({'error': 'Image not found'}), 404
+    
+    return send_file(image_path)
+
+@app.route('/download_single/<session_id>/<filename>')
+def download_single_image(session_id, filename):
+    """Download a single processed image"""
+    global processing_status
+    
+    if session_id not in processing_status:
+        return jsonify({'error': 'Session not found'}), 404
+    
+    status = processing_status[session_id]
+    if status['status'] != 'completed':
+        return jsonify({'error': 'Processing not completed'}), 400
+    
+    # Find the processed image
+    output_dir = status.get('output_dir')
+    if not output_dir:
+        return jsonify({'error': 'Output directory not found'}), 404
+    
+    image_path = os.path.join(output_dir, filename)
+    if not os.path.exists(image_path):
+        return jsonify({'error': 'Image not found'}), 404
+    
+    return send_file(image_path, as_attachment=True, download_name=filename)
+
 @app.route('/preview')
 def preview():
     """Generate preview of processing effects"""

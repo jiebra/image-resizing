@@ -256,13 +256,23 @@
                         <div id="processingResults"></div>
                         <div id="downloadSection" style="display: none;">
                             <hr>
+                            <div class="alert alert-success">
+                                <i class="bi bi-check-circle"></i>
+                                <strong>Processing Complete!</strong> You can preview individual images or download all as ZIP.
+                            </div>
                             <div class="d-grid gap-2">
                                 <button id="downloadBtn" class="btn btn-primary">
-                                    <i class="bi bi-download"></i> Download Processed Images
+                                    <i class="bi bi-file-earmark-zip"></i> Download All as ZIP
                                 </button>
                                 <button id="cleanupBtn" class="btn btn-outline-secondary">
                                     <i class="bi bi-trash"></i> Clear Session
                                 </button>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle"></i>
+                                    Tip: Use the preview and download buttons next to each image for individual files.
+                                </small>
                             </div>
                         </div>
                     </div>

@@ -1,6 +1,6 @@
-# Image Processing Tool
+# Image Processing Tool - Web Application
 
-A comprehensive image processing application available in both GUI (Tkinter) and Web (Flask) versions for professional photography workflows.
+A comprehensive web-based image processing tool built with Flask for professional photography workflows. Process images through any modern web browser with batch watermarking, resizing, and thumbnail generation.
 
 ## Features
 
@@ -39,61 +39,62 @@ A comprehensive image processing application available in both GUI (Tkinter) and
 - Progress tracking with status updates
 - Settings persistence between sessions
 
-## Installation
+## 🚀 Quick Start
 
 ### Prerequisites
 - Python 3.6 or higher
-- Required packages (automatically installed):
-  - Pillow (PIL)
-  - tkinter (usually comes with Python)
+- Modern web browser (Chrome, Firefox, Safari, Edge)
 
-### Setup
+### Installation
 1. Clone or download the project files
-2. Run the demo script:
+2. Install dependencies:
    ```bash
-   python demo.py
+   pip install -r requirements.txt
    ```
+3. Start the web application:
+   ```bash
+   python start_app.py
+   ```
+4. Open your browser to: http://localhost:8080
 
-## Usage Guide
+## 📖 Usage Guide
 
-### 1. Batch Selection Tab
-- **Select Images**: Click to choose multiple image files
-- **Clear Selection**: Remove all selected images
-- **Output Folder**: Choose where processed images will be saved
-- **Statistics**: View count of selected images
+### Step 1: Upload Images
+- **Drag & drop** or click "Choose Files" to select multiple images
+- **Supported formats**: JPEG, PNG, BMP, TIFF, GIF
+- **View file details**: See dimensions, size, and format for each image
 
-### 2. Watermark Tab
-- **Enable Watermark**: Check to activate watermarking
-- **Text**: Enter your watermark text (e.g., "© 2025 Your Name")
+### Step 2: Configure Processing Settings
+
+#### Watermark Tab
+- **Enable Watermark**: Toggle watermark functionality
+- **Text**: Enter your watermark text (e.g., "© 2025 Your Name")  
 - **Font Size**: Adjust size from 12-200 pixels
-- **Color**: Click "Choose Color" to select watermark color
-- **Position**: Select from 9 positioning options
+- **Color**: Use color picker to select watermark color
+- **Position**: Choose from 9 positioning options
 - **Opacity**: Adjust transparency (50-255)
-- **Preview**: Generate watermark preview
 
-### 3. Resize Tab
-- **Enable Resizing**: Check to activate resizing
-- **Method**: Choose between preset sizes or custom dimensions
-- **Preset Size**: Select from common resolutions
-- **Custom**: Enter specific width and height
+#### Resize Tab  
+- **Enable Resizing**: Toggle resize functionality
+- **Method**: Choose preset sizes or custom dimensions
+- **Preset Sizes**: Select from common resolutions (HD, 4K, etc.)
+- **Custom Dimensions**: Enter specific width and height
 - **Lock Aspect Ratio**: Maintain original proportions
 - **Quality**: Adjust output quality (50-100%)
 
-### 4. Thumbnails Tab
-- **Generate Thumbnails**: Check to create thumbnails
-- **Size**: Choose thumbnail dimensions
-- **Quality**: Set thumbnail quality
-- **Prefix**: Set filename prefix (e.g., "thumb_")
+#### Thumbnails Tab
+- **Generate Thumbnails**: Toggle thumbnail creation
+- **Size**: Choose thumbnail dimensions (100x100 to 400x400)
+- **Quality**: Set thumbnail quality (50-100%)
+- **Prefix**: Set filename prefix (default: "thumb_")
 
-### 5. Preview Tab
-- **Generate Preview**: See how the first selected image will look
-- Preview shows all enabled effects combined
-
-### 6. Processing
-- Click **Process Images** to start batch processing
-- Monitor progress with the progress bar
-- Processed images saved to selected output folder
-- Thumbnails saved in "thumbnails" subfolder
+### Step 3: Process and Download
+- **Click "Process Images"** to start batch processing
+- **Monitor real-time progress** with live status updates
+- **Download results** as a ZIP file containing:
+  - Processed images with applied effects
+  - Thumbnails in separate "thumbnails" folder
+- **Clear session** when done to remove temporary files
 
 ## File Structure
 

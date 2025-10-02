@@ -254,10 +254,30 @@ class ImageProcessor {
             const resultItem = document.createElement('div');
             resultItem.className = `result-item ${result.success ? 'result-success' : 'result-error'}`;
             
-            const icon = result.success ? 'bi-check-circle' : 'bi-x-circle';
-            const text = result.success ? `${result.filename} - Processed successfully` : `${result.filename} - ${result.error}`;
+            if (result.success) {
+                // Create a more detailed result item with preview and download options
+                resultItem.innerHTML = `
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="flex-grow-1">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            <span>${result.filename} - Processed successfully</span>
+                        </div>
+                        <div class="btn-group btn-group-sm ms-2">
+                            <button class="btn btn-outline-primary btn-sm" onclick="previewImage('${result.filename}')" title="Preview">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" onclick="downloadSingleImage('${result.filename}')" title="Download">
+                                <i class="bi bi-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const icon = 'bi-x-circle';
+                const text = `${result.filename} - ${result.error}`;
+                resultItem.innerHTML = `<i class="bi ${icon}"></i> ${text}`;
+            }
             
-            resultItem.innerHTML = `<i class="bi ${icon}"></i> ${text}`;
             resultsContainer.appendChild(resultItem);
         });
     }
@@ -448,7 +468,68 @@ class ImageProcessor {
     }
 }
 
+// Global functions for preview and download
+function previewImage(filename) {
+    const processor = window.imageProcessor;
+    if (!processor || !processor.sessionId) {
+        alert('No active session found.');
+        return;
+    }
+
+    // Create preview modal
+    const modal = document.createElement('div');
+    modal.className = 'modal fade';
+    modal.innerHTML = `
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Preview: ${filename}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img src="/preview/${processor.sessionId}/${filename}" 
+                         class="img-fluid" 
+                         style="max-height: 70vh;" 
+                         alt="Preview of ${filename}"
+                         onload="this.style.opacity=1" 
+                         style="opacity: 0; transition: opacity 0.3s;">
+                    <div class="mt-3">
+                        <button class="btn btn-success" onclick="downloadSingleImage('${filename}')">
+                            <i class="bi bi-download"></i> Download This Image
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    const bsModal = new bootstrap.Modal(modal);
+    bsModal.show();
+    
+    // Remove modal from DOM when hidden
+    modal.addEventListener('hidden.bs.modal', () => {
+        document.body.removeChild(modal);
+    });
+}
+
+function downloadSingleImage(filename) {
+    const processor = window.imageProcessor;
+    if (!processor || !processor.sessionId) {
+        alert('No active session found.');
+        return;
+    }
+
+    // Create a temporary link and click it to download
+    const link = document.createElement('a');
+    link.href = `/download_single/${processor.sessionId}/${filename}`;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
 // Initialize the application when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    new ImageProcessor();
+    window.imageProcessor = new ImageProcessor();
 });
